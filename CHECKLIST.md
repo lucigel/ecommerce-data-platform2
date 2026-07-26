@@ -17,14 +17,11 @@
 > Mục tiêu: Git repo, folder structure, env config. Chưa có business logic.
 
 - [x] `[S]` Tạo CLAUDE.md, RULES.md, CHECKLIST.md _(2026-07-26)_
-- [ ] `[S]` Git init + `.gitignore` + `.gitattributes` (line endings) + initial commit
-  - ✅ verify: `git log --oneline` thấy commit
-- [ ] `[S]` Tạo folder structure theo spec trong CLAUDE.md → Folder Structure
-  - Chỉ tạo folders + empty `.gitkeep` files. KHÔNG tạo code.
-  - ✅ verify: `find . -name .gitkeep | wc -l` ≥ 20
-- [ ] `[S]` Tạo `.env.example` với tất cả env vars cần thiết (xem danh sách bên dưới)
-- [ ] `[M]` README.md tổng quan (project description, architecture diagram, prerequisites, quick start)
-  - ✅ verify: README có sections: Overview, Architecture, Prerequisites, Quick Start, Project Structure
+- [x] `[S]` Git init + `.gitignore` + `.gitattributes` (line endings) + initial commit _(2026-07-26)_
+- [x] `[S]` Tạo folder structure theo spec trong CLAUDE.md → Folder Structure _(2026-07-26)_
+  - 50 .gitkeep files across all directories
+- [x] `[S]` Tạo `.env.example` với tất cả env vars cần thiết _(2026-07-26)_
+- [x] `[M]` README.md tổng quan _(2026-07-26)_
 
 ### Env vars cần thiết (cho `.env.example`)
 
@@ -460,7 +457,7 @@ AIRFLOW__WEBSERVER__SECRET_KEY=changeme
 
 | Phase | Tên | Status | Bắt đầu | Xong | Ghi chú |
 |-------|-----|--------|---------|------|---------|
-| 0 | Foundation | 🔄 In Progress | 2026-07-26 | | |
+| 0 | Foundation | ✅ Done | 2026-07-26 | 2026-07-26 | |
 | 1 | Backend | ⏳ Pending | | | |
 | 2 | Frontend | ⏳ Pending | | | |
 | 3 | AI Features | ⏳ Pending | | | |
