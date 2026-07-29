@@ -63,5 +63,8 @@ class Settings(BaseSettings):
     # Schema Registry
     schema_registry_url: str = "http://localhost:8081"
 
+    # Event emitter — when Kafka is disabled/unavailable, events are appended here (JSONL).
+    event_log_path: str = "logs/events.jsonl"
+
 
 settings = Settings()

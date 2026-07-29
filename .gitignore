@@ -99,3 +99,7 @@ great_expectations/uncommitted/
 # Metabase
 # =========================
 metabase.db/
+
+# Event emitter fallback log
+logs/
+*.jsonl

@@ -10,7 +10,8 @@ from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
 from app.core.dependencies import get_current_user
-from app.main import NotFoundError
+from app.core.exceptions import NotFoundError
+from app.events.emitter import event_emitter
 from app.models.order import InventoryMovement, Order, OrderItem, Payment
 from app.models.product import Product
 from app.models.user import User
@@ -119,6 +120,30 @@ async def create_order(
         user_id=str(user.id),
         total_amount=float(total_amount),
         item_count=len(order_items),
+    )
+
+    # Emit application events (Kafka / file fallback).
+    event_emitter.emit(
+        "order_created",
+        {
+            "order_id": str(order.id),
+            "total_amount": float(total_amount),
+            "item_count": len(order_items),
+            "payment_method": data.payment_method,
+            "fraud_score": float(order.fraud_score) if order.fraud_score is not None else None,
+        },
+        user_id=user.id,
+    )
+    event_emitter.emit(
+        "payment_processed",
+        {
+            "order_id": str(order.id),
+            "payment_id": str(payment.id),
+            "amount": float(total_amount),
+            "method": payment.method,
+            "status": payment.status,
+        },
+        user_id=user.id,
     )
 
     # Reload with relationships

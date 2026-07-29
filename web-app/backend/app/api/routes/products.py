@@ -9,7 +9,8 @@ from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
 from app.core.dependencies import get_current_user, get_optional_user
-from app.main import NotFoundError
+from app.core.exceptions import NotFoundError
+from app.events.emitter import event_emitter
 from app.models.order import Review
 from app.models.product import Category, Product
 from app.models.user import User
@@ -169,5 +170,15 @@ async def create_review(
         user_id=str(user.id),
         product_id=str(product_id),
         rating=data.rating,
+    )
+
+    event_emitter.emit(
+        "review_submitted",
+        {
+            "product_id": str(product_id),
+            "rating": data.rating,
+            "has_comment": data.comment is not None,
+        },
+        user_id=user.id,
     )
     return review

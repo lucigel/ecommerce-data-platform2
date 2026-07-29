@@ -48,6 +48,7 @@ services:
       - "8000:8000"
     volumes:
       - ./backend/app:/app/app  # hot-reload
+      - ./backend/alembic/versions:/app/alembic/versions  # persist generated migrations to host
     depends_on:
       postgres:
         condition: service_healthy
@@ -58,6 +59,25 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - de-network
+
+  # Frontend runs in Docker only for the "full stack" demo path.
+  # For day-to-day dev, prefer `bash scripts/start-frontend.sh` (npm run dev, hot reload).
+  # Start it with: docker compose --profile full up -d
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ecom-frontend
+    profiles: ["full"]
+    environment:
+      BACKEND_INTERNAL_URL: http://backend:8000
+    ports:
+      - "3002:3002"
+    depends_on:
+      backend:
+        condition: service_healthy
     networks:
       - de-network
 

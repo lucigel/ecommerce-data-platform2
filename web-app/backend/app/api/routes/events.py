@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.dependencies import get_optional_user
+from app.events.emitter import event_emitter
 from app.models.event import UserEvent
 from app.models.user import User
 from app.schemas.event import EventCreate, EventResponse
@@ -32,6 +33,20 @@ async def track_event(
     )
     db.add(event)
     await db.flush()
+
+    # Forward to the application-event stream (Kafka / file fallback).
+    event_emitter.emit(
+        data.event_type,
+        data.data or {},
+        user_id=user.id if user else None,
+        session_id=data.session_id,
+        metadata={
+            "device": data.device_type,
+            "ip": request.client.host if request.client else None,
+            "user_agent": request.headers.get("user-agent"),
+            "page_url": data.page_url,
+        },
+    )
 
     logger.info(
         "event_tracked",
