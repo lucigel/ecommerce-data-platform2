@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:16
+    image: pgvector/pgvector:pg16  # postgres 16 + pgvector extension (for semantic search)
     container_name: ecom-postgres
     environment:
       POSTGRES_DB: ecommerce
@@ -44,11 +44,13 @@ services:
     environment:
       POSTGRES_HOST: postgres
       REDIS_URL: redis://redis:6379/0
+      FASTEMBED_CACHE_PATH: /app/.fastembed_cache
     ports:
       - "8000:8000"
     volumes:
       - ./backend/app:/app/app  # hot-reload
       - ./backend/alembic/versions:/app/alembic/versions  # persist generated migrations to host
+      - fastembed_cache:/app/.fastembed_cache  # persist downloaded embedding model
     depends_on:
       postgres:
         condition: service_healthy
@@ -84,6 +86,7 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  fastembed_cache:
 
 networks:
   de-network:

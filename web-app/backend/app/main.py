@@ -5,7 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import auth, cart, events, orders, products, users
+from app.api.routes import ai, auth, cart, events, orders, products, users
 from app.core.config import settings
 from app.core.exceptions import AppError
 from app.events.emitter import event_emitter
@@ -61,3 +61,4 @@ app.include_router(cart.router, prefix="/api/cart", tags=["Cart"])
 app.include_router(orders.router, prefix="/api/orders", tags=["Orders"])
 app.include_router(users.router, prefix="/api/users", tags=["Users"])
 app.include_router(events.router, prefix="/api/events", tags=["Events"])
+app.include_router(ai.router, prefix="/api/ai", tags=["AI"])

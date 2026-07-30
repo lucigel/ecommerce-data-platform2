@@ -8,10 +8,12 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.ai import fraud
 from app.core.database import get_db
 from app.core.dependencies import get_current_user
 from app.core.exceptions import NotFoundError
 from app.events.emitter import event_emitter
+from app.models.event import FraudAlert
 from app.models.order import InventoryMovement, Order, OrderItem, Payment
 from app.models.product import Product
 from app.models.user import User
@@ -62,6 +64,27 @@ async def create_order(
         total_amount += subtotal
         order_items.append((product, quantity, subtotal))
 
+    # Fraud scoring (before confirming the order).
+    fraud_score, fraud_reasons = await fraud.score_order(
+        db, user, total_amount, data.shipping_address
+    )
+    if fraud_score > fraud.BLOCK_THRESHOLD:
+        event_emitter.emit(
+            "fraud_alert",
+            {
+                "score": float(fraud_score),
+                "reasons": fraud_reasons,
+                "total_amount": float(total_amount),
+                "blocked": True,
+            },
+            user_id=user.id,
+        )
+        logger.warning("order_blocked_fraud", user_id=str(user.id), score=float(fraud_score))
+        raise HTTPException(
+            status_code=422,
+            detail="This order was flagged as high fraud risk and cannot be processed.",
+        )
+
     # Create order
     order = Order(
         user_id=user.id,
@@ -69,10 +92,32 @@ async def create_order(
         total_amount=total_amount,
         shipping_address=data.shipping_address,
         payment_method=data.payment_method,
+        fraud_score=fraud_score,
         notes=data.notes,
     )
     db.add(order)
     await db.flush()  # get order.id
+
+    # Log fraud scoring for every processed order (pass or flagged).
+    db.add(
+        FraudAlert(
+            order_id=order.id,
+            score=fraud_score,
+            reasons=fraud_reasons,
+            status="reviewed" if fraud_score >= fraud.FLAG_THRESHOLD else "pending",
+        )
+    )
+    if fraud_score >= fraud.FLAG_THRESHOLD:
+        event_emitter.emit(
+            "fraud_alert",
+            {
+                "order_id": str(order.id),
+                "score": float(fraud_score),
+                "reasons": fraud_reasons,
+                "blocked": False,
+            },
+            user_id=user.id,
+        )
 
     # Create order items + deduct stock
     for product, quantity, subtotal in order_items:

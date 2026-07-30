@@ -37,6 +37,13 @@ class ProductListResponse(BaseModel):
     page_size: int
 
 
+class SearchResponse(BaseModel):
+    data: list[ProductResponse]
+    query: str
+    results_count: int
+    search_type: str  # "semantic" | "keyword"
+
+
 class ReviewCreate(BaseModel):
     rating: int = Field(..., ge=1, le=5)
     comment: str | None = Field(None, max_length=2000)

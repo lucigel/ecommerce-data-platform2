@@ -20,7 +20,9 @@ from app.schemas.product import (
     ProductResponse,
     ReviewCreate,
     ReviewResponse,
+    SearchResponse,
 )
+from app.services import search as search_service
 
 logger = structlog.get_logger()
 router = APIRouter()
@@ -82,6 +84,24 @@ async def list_categories(db: AsyncSession = Depends(get_db)):
     """List all product categories."""
     result = await db.execute(select(Category).order_by(Category.name))
     return result.scalars().all()
+
+
+@router.get("/search", response_model=SearchResponse)
+async def search(
+    q: str = Query(..., min_length=1),
+    user: User | None = Depends(get_optional_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Semantic product search (pgvector) with keyword fallback."""
+    products, search_type = await search_service.search_products(
+        db, q, user_id=user.id if user else None
+    )
+    return SearchResponse(
+        data=[ProductResponse.model_validate(p) for p in products],
+        query=q,
+        results_count=len(products),
+        search_type=search_type,
+    )
 
 
 @router.get("/{product_id}", response_model=ProductResponse)

@@ -66,5 +66,10 @@ class Settings(BaseSettings):
     # Event emitter — when Kafka is disabled/unavailable, events are appended here (JSONL).
     event_log_path: str = "logs/events.jsonl"
 
+    # Embeddings (semantic search) — local ONNX model via fastembed, no API key.
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    embedding_dim: int = 384
+    fastembed_cache_path: str = "/app/.fastembed_cache"
+
 
 settings = Settings()

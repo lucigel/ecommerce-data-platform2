@@ -78,6 +78,11 @@ for i in $(seq 1 20); do
   sleep 2
 done
 
+# Backfill product embeddings for semantic search (idempotent; downloads model
+# once on first run). Runs in background so startup isn't blocked.
+cyan "[+] Backfill embeddings (semantic search)..."
+curl -sf -X POST http://localhost:8000/api/ai/embeddings/backfill --max-time 300 >/dev/null 2>&1 &
+
 echo ""
 green "==================== READY ===================="
 green " Backend API : http://localhost:8000"

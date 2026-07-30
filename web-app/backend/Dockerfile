@@ -2,9 +2,9 @@ FROM python:3.12-slim AS base
 
 WORKDIR /app
 
-# Install system dependencies
+# Install system dependencies (libgomp1 is required by onnxruntime / fastembed)
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends gcc libpq-dev && \
+    apt-get install -y --no-install-recommends gcc libpq-dev libgomp1 && \
     rm -rf /var/lib/apt/lists/*
 
 # Install Python dependencies
