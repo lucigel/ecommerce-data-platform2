@@ -103,6 +103,14 @@ export interface Review {
   user_name: string | null;
 }
 
+export interface Recommendation {
+  recommendation_id: string | null;
+  products: Product[];
+  reasoning: string;
+  model_version: string;
+  source: "claude" | "heuristic" | "none";
+}
+
 export type PaymentMethod = "credit_card" | "bank_transfer" | "cod";
 
 export const ORDER_STATUS_FLOW = [

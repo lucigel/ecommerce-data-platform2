@@ -8,6 +8,7 @@ import type {
   Paginated,
   PaymentMethod,
   Product,
+  Recommendation,
   Review,
   User,
 } from "./types";
@@ -78,6 +79,14 @@ export const api = {
   listProducts: (params: ProductListParams = {}) =>
     http.get<Paginated<Product>>("/products", { params }).then((r) => r.data),
 
+  searchProducts: (q: string) =>
+    http
+      .get<{ data: Product[]; query: string; results_count: number; search_type: string }>(
+        "/products/search",
+        { params: { q } },
+      )
+      .then((r) => r.data),
+
   getProduct: (id: string) => http.get<Product>(`/products/${id}`).then((r) => r.data),
 
   listCategories: () => http.get<Category[]>("/products/categories").then((r) => r.data),
@@ -111,4 +120,22 @@ export const api = {
     http.get<Paginated<Order>>("/orders", { params }).then((r) => r.data),
 
   getOrder: (id: string) => http.get<Order>(`/orders/${id}`).then((r) => r.data),
+
+  // ---- AI ----
+  getRecommendations: () =>
+    http.post<Recommendation>("/ai/recommendations").then((r) => r.data),
+
+  getRelatedProducts: (productId: string) =>
+    http.get<Product[]>(`/ai/recommendations/related/${productId}`).then((r) => r.data),
+
+  clickRecommendation: (recommendationId: string, product_id: string) =>
+    http.post(`/ai/recommendations/${recommendationId}/click`, { product_id }).then((r) => r.data),
+
+  chat: (session_id: string, message: string) =>
+    http
+      .post<{ message_id: string; reply: string; source: string }>("/ai/chat", {
+        session_id,
+        message,
+      })
+      .then((r) => r.data),
 };

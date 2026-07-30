@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { ProductCard } from "@/components/product/product-card";
 import { ProductImage } from "@/components/product/product-image";
 import { Button } from "@/components/ui/button";
 import { Rating, Spinner, StatusBadge } from "@/components/ui/misc";
@@ -28,6 +29,11 @@ export default function ProductDetailPage() {
   const { data: reviews } = useQuery({
     queryKey: ["reviews", id],
     queryFn: () => api.listReviews(id),
+  });
+
+  const { data: related } = useQuery({
+    queryKey: ["related", id],
+    queryFn: () => api.getRelatedProducts(id),
   });
 
   useEffect(() => {
@@ -129,6 +135,18 @@ export default function ProductDetailPage() {
           )}
         </div>
       </section>
+
+      {/* Related products */}
+      {related && related.length > 0 && (
+        <section>
+          <h2 className="mb-4 text-xl font-bold text-slate-900">Sản phẩm liên quan</h2>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {related.slice(0, 4).map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

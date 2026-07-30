@@ -9,14 +9,24 @@ import { useCartMutations } from "@/hooks/use-cart-mutations";
 import type { Product } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({
+  product,
+  onView,
+}: {
+  product: Product;
+  onView?: (productId: string) => void;
+}) {
   const { addToCart, add } = useCartMutations();
   const outOfStock = product.stock <= 0;
   const lowStock = !outOfStock && product.stock <= 10;
 
   return (
     <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg">
-      <Link href={`/products/${product.id}`} className="relative block aspect-square overflow-hidden">
+      <Link
+        href={`/products/${product.id}`}
+        onClick={() => onView?.(product.id)}
+        className="relative block aspect-square overflow-hidden"
+      >
         <div className="h-full w-full transition duration-300 group-hover:scale-105">
           <ProductImage product={product} />
         </div>
@@ -40,6 +50,7 @@ export function ProductCard({ product }: { product: Product }) {
         )}
         <Link
           href={`/products/${product.id}`}
+          onClick={() => onView?.(product.id)}
           className="mt-0.5 line-clamp-2 text-sm font-semibold text-slate-800 hover:text-brand-600"
         >
           {product.name}

@@ -32,7 +32,8 @@ export type EventType =
   | "checkout_start"
   | "order_created"
   | "search"
-  | "review_submitted";
+  | "review_submitted"
+  | "recommendation_click";
 
 // Fire-and-forget: tracking must never block or break the UI.
 export function trackEvent(

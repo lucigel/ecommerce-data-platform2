@@ -15,16 +15,20 @@ function SearchContent() {
 
   const { data, isLoading } = useQuery({
     queryKey: ["search", q],
-    queryFn: () => api.listProducts({ search: q, page_size: 24 }),
+    queryFn: () => api.searchProducts(q),
     enabled: q.length > 0,
   });
 
   useEffect(() => {
     if (q && data) {
-      trackEvent("search", { query: q, results_count: data.total, search_type: "keyword" });
+      trackEvent("search", {
+        query: q,
+        results_count: data.results_count,
+        search_type: data.search_type,
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, data?.total]);
+  }, [q, data?.results_count]);
 
   return (
     <div>
@@ -33,7 +37,12 @@ function SearchContent() {
         {q ? (
           <>
             for <span className="font-medium text-slate-700">“{q}”</span>
-            {data && ` — ${data.total} found`}
+            {data && ` — ${data.results_count} found`}
+            {data?.search_type === "semantic" && (
+              <span className="ml-2 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">
+                semantic
+              </span>
+            )}
           </>
         ) : (
           "Type a query in the search bar above."

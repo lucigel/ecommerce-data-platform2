@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 
 import { ProductCard, ProductGridSkeleton } from "@/components/product/product-card";
+import { Recommendations } from "@/components/product/recommendations";
 import { api } from "@/lib/api";
 import { productVisual } from "@/lib/product-image";
 import { trackEvent } from "@/lib/session";
@@ -111,12 +112,15 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* Featured / recommendations */}
+      {/* Personalized recommendations (signed-in users only) */}
+      <Recommendations />
+
+      {/* New arrivals */}
       <section>
         <div className="mb-5 flex items-end justify-between">
           <div>
-            <h2 className="text-2xl font-bold text-slate-900">Gợi ý cho bạn</h2>
-            <p className="text-sm text-slate-500">Handpicked new arrivals</p>
+            <h2 className="text-2xl font-bold text-slate-900">New arrivals</h2>
+            <p className="text-sm text-slate-500">Fresh in the store</p>
           </div>
           <Link href="/products" className="text-sm font-medium text-brand-600 hover:underline">
             View all →
